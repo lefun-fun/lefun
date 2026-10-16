@@ -1,9 +1,45 @@
-import { sample, sampleSize, shuffle } from "lodash-es";
+import { ChaChaStream } from "./chachaStream";
+import { fisherYates } from "./fisherYates";
+import { randomBelow, randomFloat } from "./uniform";
 
+/*
+ * Cryptographically secure randomness: everything is drawn from a ChaCha20 keystream.
+ *
+ * The key is random, unless a `seed` is given, in which case the sequence is
+ * reproducible. The sequence for a given seed is part of the API: changing it changes
+ * every seeded test and replay.
+ *
+ * Without a seed, there is nothing to do. With one:
+ * - In tests, any string works.
+ * - In a real match, anyone who knows the seed can predict everything: generate it with
+ *   `randomBytes(32).toString("hex")` from `node:crypto`, and never send it to the
+ *   players. Don't use a match id or a timestamp.
+ * - Never use the same seed twice, it gives the same sequence. To create one instance
+ *   per move, derive the seeds: `${matchSeed}:${moveIndex}`.
+ */
 export class Random {
+  #stream: ChaChaStream;
+
+  constructor({ seed }: { seed?: string } = {}) {
+    // Most likely an empty environment variable, and it would silently give a
+    // predictable stream.
+    if (seed === "") {
+      throw new Error("empty seed: omit it for a random key");
+    }
+    this.#stream =
+      seed === undefined
+        ? ChaChaStream.withRandomKey()
+        : ChaChaStream.fromSeed(seed);
+  }
+
+  #uint32 = () => this.#stream.uint32();
+
+  #below = (n: number) => randomBelow(this.#uint32, n);
+
   shuffled<T>(array: readonly T[]): T[] {
-    // Use loadash for this one.
-    return shuffle(array);
+    const result = [...array];
+    fisherYates(result, this.#below);
+    return result;
   }
 
   sample<T>(array: readonly T[]): T;
@@ -13,18 +49,20 @@ export class Random {
       throw new Error("can not sample from empty array");
     }
     if (size === undefined) {
-      const item = sample(array);
-      if (item === undefined) {
-        throw new Error("lodash sample returned undefined");
-      }
-      return item;
+      return array[this.#below(array.length)]!;
     }
-    return sampleSize(array, size);
+    const n = Math.max(0, Math.min(size, array.length));
+    const pool = [...array];
+    fisherYates(pool, this.#below, n);
+    return pool.slice(0, n);
   }
 
   dice(n: number): number;
   dice(n: number, arg1: { size: number }): number[];
   dice(n: number, { size }: { size?: number } = {}): number | number[] {
+    if (!Number.isSafeInteger(n) || n < 1) {
+      throw new RangeError(`dice: expected a positive integer, got ${n}`);
+    }
     if (size === undefined) {
       return this.randomInt(1, n + 1);
     }
@@ -40,6 +78,7 @@ export class Random {
     return this.dice(6, { size });
   }
 
+  // `max` is excluded.
   randomInt(max: number): number;
   randomInt(min: number, max: number): number;
   randomInt(min: number, max: number, { size }: { size: number }): number[];
@@ -60,6 +99,17 @@ export class Random {
       max = arg1;
     }
 
+    if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max)) {
+      throw new RangeError(
+        `randomInt: expected integers, got min=${min} and max=${max}`,
+      );
+    }
+    if (min >= max) {
+      throw new RangeError(
+        `randomInt: empty range, got min=${min} and max=${max} (excluded)`,
+      );
+    }
+
     let size = 1;
     let many = false;
     if (typeof arg1 === "object" && typeof arg1.size === "number") {
@@ -72,7 +122,7 @@ export class Random {
 
     const values = Array(size)
       .fill(undefined)
-      .map(() => Math.floor(Math.random() * (max - min)) + min);
+      .map(() => min + this.#below(max - min));
 
     if (!many) {
       const first = values[0];
@@ -89,11 +139,11 @@ export class Random {
   uniform(arg0: { size: number }): number[];
   uniform({ size }: { size?: number } = {}): number | number[] {
     if (size === undefined) {
-      return Math.random();
+      return randomFloat(this.#uint32);
     }
     return Array(size)
       .fill(undefined)
-      .map(() => Math.random());
+      .map(() => randomFloat(this.#uint32));
   }
 
   bernoulli(p?: number): boolean;
@@ -119,8 +169,8 @@ export class RandomMock extends Random {
   nextValues: any[];
   nextIndex: number;
 
-  constructor() {
-    super();
+  constructor(options?: { seed?: string }) {
+    super(options);
 
     this.nextValues = [];
     this.nextIndex = 0;

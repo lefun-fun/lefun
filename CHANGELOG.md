@@ -24,3 +24,24 @@ for (const userId of endTurn) { ... }
 Look for every use by hand: the old code still compiles, but its loops do nothing.
 Also, `JSON.stringify` turns both into `{}`, so convert them first if you serialize
 them.
+
+### `randomInt` and `dice` throw on invalid arguments
+
+They used to return a number anyway, which could hide bugs. Now these throw a
+`RangeError`:
+
+```ts
+random.randomInt(5, 5); // empty range: the upper bound is excluded
+random.randomInt(0); // same thing, the lower bound is 0
+random.randomInt(5, 3);
+random.randomInt(2.5);
+random.dice(0);
+```
+
+Check the calls where the bounds are computed. For instance,
+`random.randomInt(deck.length)` now throws when the deck is empty.
+
+### Plain objects can't be used as a `Random`
+
+This only concerns tests that pass their own fake object as `random`: it no longer
+type-checks. Use `RandomMock`, or extend `Random`.
