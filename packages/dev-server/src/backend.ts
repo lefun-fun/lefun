@@ -75,13 +75,11 @@ class Backend extends EventTarget {
   game: Game_;
   gameId: GameId;
   store: MatchStore;
-  // We note what user has an on expiry delayed move.
-  // This is necessary to be able to cancel these delayed move when a
-  // user's turn ends.
-  onExpiryDelayedMoves: Record<
-    UserId,
-    { timeout: ReturnType<typeof setTimeout>; delayedMoveId: string }
-  >;
+  // The pending timeouts of the delayed moves.
+  timeouts: Record<DelayedMoveId, ReturnType<typeof setTimeout>>;
+  // The delayed move that happens when a user's turn expires, if any.
+  // This is necessary to be able to cancel it when the user's turn ends.
+  onExpiryDelayedMoves: Record<UserId, DelayedMoveId>;
 
   constructor({
     game,
@@ -140,6 +138,7 @@ class Backend extends EventTarget {
     this.random = random;
     this.game = game;
     this.gameId = gameId;
+    this.timeouts = {};
     this.onExpiryDelayedMoves = {};
 
     // If a store is provided, there isn't much to do.
@@ -147,17 +146,12 @@ class Backend extends EventTarget {
       this.store = store;
 
       // Start the timeouts for the delayed move.
-      for (const [delayedMoveId, delayedMove] of Object.entries(
+      for (const [delayedMoveId, { userId }] of Object.entries(
         store.delayedMoves,
       )) {
-        const { userId, ts } = delayedMove;
-        // Those that happen on turn expiry.
-        const delay = ts - new Date().getTime();
-        const timeout = setTimeout(() => {
-          this._executeDelayedMove(delayedMoveId);
-        }, delay);
+        this._scheduleDelayedMove(delayedMoveId);
         if (userId) {
-          this.onExpiryDelayedMoves[userId] = { timeout, delayedMoveId };
+          this.onExpiryDelayedMoves[userId] = delayedMoveId;
         }
       }
 
@@ -228,26 +222,24 @@ class Backend extends EventTarget {
     };
   }
 
-  _executeDelayedMove(delayedMoveId: string) {
+  /* Execute a delayed move, now. */
+  executeDelayedMove(delayedMoveId: DelayedMoveId) {
     const delayedMove = this.store.delayedMoves[delayedMoveId];
-
-    if (this.store.matchStatus === "over") {
-      console.warn(
-        `Ignoring delayed move "${delayedMoveId}" because match is over`,
-      );
-      this._removeDelayedMove(delayedMoveId);
-      // Force refresh of the list of delayed moves.
-      this.dispatchEvent(new CustomEvent(MOVE_EVENT));
-      return;
-    }
 
     if (!delayedMove) {
       throw new Error(`Unknown move "${delayedMoveId}"`);
     }
 
+    // We remove it first, so that it's not in the match state the move saves.
+    this._removeDelayedMove(delayedMoveId);
+
     const { userId, payload, name, type } = delayedMove;
 
-    if (type === "playerMove") {
+    if (this.store.matchStatus === "over") {
+      console.warn(
+        `Ignoring delayed move "${delayedMoveId}" because match is over`,
+      );
+    } else if (type === "playerMove") {
       try {
         this.makeMove({
           userId,
@@ -258,20 +250,17 @@ class Backend extends EventTarget {
         });
       } catch (e) {
         console.error("error in delayed player move", e);
-      } finally {
-        this._removeDelayedMove(delayedMoveId);
       }
-    } else if (type === "boardMove") {
+    } else {
       try {
         this.makeBoardMove(name, payload, { isExpiration: true });
       } catch (e) {
         console.error("error in delayed board move", e);
-      } finally {
-        this._removeDelayedMove(delayedMoveId);
       }
-    } else {
-      throw new Error(`Unknown delayed move type`);
     }
+
+    // Refresh the list of delayed moves.
+    this.dispatchEvent(new CustomEvent(MOVE_EVENT));
   }
 
   /* Both player and board moves */
@@ -456,42 +445,43 @@ class Backend extends EventTarget {
   }
 
   _addDelayedMove(delayedMove: DelayedMove) {
-    const { userId, ts } = delayedMove;
+    const { userId } = delayedMove;
     const delayedMoveId = generateId();
-
-    this.store.delayedMoves[delayedMoveId] = delayedMove;
-
-    const timeout = setTimeout(() => {
-      this._executeDelayedMove(delayedMoveId);
-    }, ts - new Date().getTime());
 
     if (userId) {
       // Remove any previous delayed move for this user.
       this._removeDelayedMoveForUser(userId);
-      this.onExpiryDelayedMoves[userId] = { timeout, delayedMoveId };
+      this.onExpiryDelayedMoves[userId] = delayedMoveId;
     }
+
+    this.store.delayedMoves[delayedMoveId] = delayedMove;
+    this._scheduleDelayedMove(delayedMoveId);
+  }
+
+  _scheduleDelayedMove(delayedMoveId: DelayedMoveId) {
+    const { ts } = this.store.delayedMoves[delayedMoveId]!;
+    this.timeouts[delayedMoveId] = setTimeout(() => {
+      this.executeDelayedMove(delayedMoveId);
+    }, ts - new Date().getTime());
   }
 
   /* Remove a delayed move from the state, for instance after its execution. */
-  _removeDelayedMove(delayedMoveId: string) {
-    // If it's a delayed move on expiry, we also remove the item in the per
-    // user object..
-    const userDelayedMove = this.onExpiryDelayedMoves[delayedMoveId];
-    if (userDelayedMove) {
-      const { timeout } = userDelayedMove;
-      clearTimeout(timeout);
-      delete this.onExpiryDelayedMoves[delayedMoveId];
+  _removeDelayedMove(delayedMoveId: DelayedMoveId) {
+    clearTimeout(this.timeouts[delayedMoveId]);
+    delete this.timeouts[delayedMoveId];
+
+    const userId = this.store.delayedMoves[delayedMoveId]?.userId;
+    if (userId && this.onExpiryDelayedMoves[userId] === delayedMoveId) {
+      delete this.onExpiryDelayedMoves[userId];
     }
+
     delete this.store.delayedMoves[delayedMoveId];
   }
 
   _removeDelayedMoveForUser(userId: UserId) {
-    const userDelayedMove = this.onExpiryDelayedMoves[userId];
-    if (userDelayedMove) {
-      const { timeout, delayedMoveId } = userDelayedMove;
-      clearTimeout(timeout);
-      delete this.onExpiryDelayedMoves[userId];
-      delete this.store.delayedMoves[delayedMoveId];
+    const delayedMoveId = this.onExpiryDelayedMoves[userId];
+    if (delayedMoveId !== undefined) {
+      this._removeDelayedMove(delayedMoveId);
     }
   }
 
