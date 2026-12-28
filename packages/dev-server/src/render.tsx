@@ -18,6 +18,7 @@ import {
   loadBackendFromLocalStorage,
   saveBackendToLocalStorage,
 } from "./backend";
+import { validMatchSettings } from "./settings";
 import { createStore, MainStoreContext } from "./store";
 
 function getUserIds(numPlayers: number) {
@@ -50,18 +51,7 @@ const initBackend = ({
 
   const { gameSettings, gamePlayerSettings } = game;
 
-  if (!matchSettings) {
-    matchSettings = {};
-
-    if (gameSettings) {
-      matchSettings = Object.fromEntries(
-        gameSettings.allIds.map((key) => {
-          const defaultValue = gameSettings.byId[key]!.defaultValue;
-          return [key, defaultValue];
-        }),
-      );
-    }
-  }
+  matchSettings = validMatchSettings({ gameSettings, matchSettings });
 
   const userIds = getUserIds(numPlayers);
 
