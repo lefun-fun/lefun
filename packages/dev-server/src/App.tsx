@@ -1,7 +1,7 @@
 // We import the CSS here so that rollup picks it up.
 import "./index.css";
 
-import { i18n } from "@lingui/core";
+import { i18n, type Messages } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import classNames from "classnames";
 import { enablePatches, Patch } from "immer";
@@ -72,7 +72,7 @@ const BoardForPlayer = ({
   BoardComponent: () => ReactNode;
   backend: Backend;
   userId: UserId | "spectator";
-  messages: Record<string, string>;
+  messages: Messages;
   locale: Locale;
   gameId: GameId;
 }) => {
@@ -241,7 +241,7 @@ function RulesWrapper({
   locale,
 }: {
   children: ReactNode;
-  messages: Record<string, string>;
+  messages: Messages;
   locale: Locale;
 }) {
   useEffect(() => {
@@ -979,6 +979,6 @@ function Main() {
   );
 }
 
-type AllMessages = Record<Locale, Record<string, string>>;
+type AllMessages = Record<Locale, Messages>;
 
 export { AllMessages, BoardForPlayer, Lefun, Main, RulesWrapper };
