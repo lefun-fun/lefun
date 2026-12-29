@@ -26,4 +26,10 @@ The packages import each other through their built `dist`, so tests and type che
 of a package run against the last build of its dependencies. After changing a
 package, build it (or `make build`) before checking anything that depends on it.
 
+## Changelog
+
+Breaking changes go in `CHANGELOG.md`, in an `## Unreleased` section at the top, with
+how to migrate. When releasing, rename that section to the new version and its date,
+in the version bump commit.
+
 [0]: https://lefun.fun
