@@ -110,40 +110,14 @@ export class Random {
       );
     }
 
-    let size = 1;
-    let many = false;
-    if (typeof arg1 === "object" && typeof arg1.size === "number") {
-      size = arg1.size;
-      many = true;
-    } else if (typeof arg2 === "object" && typeof arg2.size === "number") {
-      size = arg2.size;
-      many = true;
-    }
-
-    const values = Array(size)
-      .fill(undefined)
-      .map(() => min + this.#below(max - min));
-
-    if (!many) {
-      const first = values[0];
-      if (first === undefined) {
-        throw new Error("randomInt returned undefined");
-      }
-      return first;
-    }
-
-    return values;
+    const size = (typeof arg1 === "object" ? arg1 : arg2)?.size;
+    return repeat(() => min + this.#below(max - min), size);
   }
 
   uniform(): number;
   uniform(arg0: { size: number }): number[];
   uniform({ size }: { size?: number } = {}): number | number[] {
-    if (size === undefined) {
-      return randomFloat(this.#uint32);
-    }
-    return Array(size)
-      .fill(undefined)
-      .map(() => randomFloat(this.#uint32));
+    return repeat(() => randomFloat(this.#uint32), size);
   }
 
   bernoulli(p?: number): boolean;
@@ -152,13 +126,12 @@ export class Random {
     p: number = 0.5,
     { size }: { size?: number } = {},
   ): boolean | boolean[] {
-    if (size === undefined) {
-      return this.uniform() < p;
-    }
-    return Array(size)
-      .fill(undefined)
-      .map(() => this.uniform() < p);
+    return repeat(() => this.uniform() < p, size);
   }
+}
+
+function repeat<T>(draw: () => T, size?: number): T | T[] {
+  return size === undefined ? draw() : Array(size).fill(undefined).map(draw);
 }
 
 /*
