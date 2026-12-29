@@ -140,13 +140,11 @@ function repeat<T>(draw: () => T, size?: number): T | T[] {
 
 export class RandomMock extends Random {
   nextValues: any[];
-  nextIndex: number;
 
   constructor(options?: { seed?: string }) {
     super(options);
 
     this.nextValues = [];
-    this.nextIndex = 0;
 
     for (const key of Object.getOwnPropertyNames(Random.prototype)) {
       const proto = Object.getPrototypeOf(this);
