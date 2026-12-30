@@ -45,11 +45,6 @@ export type Meta = {
   matchSettings: MatchSettings;
   matchPlayersSettings: MatchPlayersSettings;
 
-  // Kept for backward compatibility, those are not used anymore.
-  settings?: {
-    botMoveDuration?: number;
-  };
-
   // Locale of the site when the match was created.
   // For some games we use this locale to determine which locale to use in the match.
   // Optional only for backward compatibility: older matches won't have this field.
@@ -71,7 +66,6 @@ export const metaInitialState = ({
     },
     matchSettings,
     matchPlayersSettings: {},
-    settings: {},
     locale,
   };
 };
