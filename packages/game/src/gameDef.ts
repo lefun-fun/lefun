@@ -263,40 +263,6 @@ export type InitialPlayerboardOptions<GS extends GameStateBase> = {
   matchData?: any;
 };
 
-/*
- * Object that `autoMove` can return to help train reinforcement learning models.
- */
-export type AutoMoveInfo = {
-  // Who does the action.
-  userId: UserId;
-  numActions: number;
-  // All the vectors for all their possible actions.
-  actionFeatures: Record<
-    string,
-    {
-      // We encode the data in base64
-      data: string;
-      shape: number[];
-    }
-  >;
-  // Features representing the state.
-  stateFeatures: Record<
-    string,
-    {
-      // We encode the data in base64
-      data: string;
-      shape: number[];
-    }
-  >;
-  // The action they chose.
-  chosenAction: number;
-  // Probabilities tha we had for each action. Currently this is only used for debugging purposes.
-  // probs: number[];
-  stringRepr?: string;
-  // How much time did it take to compute the move.
-  time?: number;
-};
-
 export type GetPayload<
   G extends Game<GameStateAny>,
   K extends keyof G["playerMoves"] & string,
@@ -334,7 +300,6 @@ export type AutoMove<GS extends GameStateBase, G extends Game<GS>> = (arg0: {
   playerboard: GS["PB"];
   secretboard: GS["SB"];
   random: Random;
-  withInfo: boolean;
 }) => BotMove<G>;
 
 /*
@@ -350,8 +315,6 @@ export type BotMove<G extends Game<any>> =
   | MoveObj<G>
   | {
       move: MoveObj<G>;
-      // Some info used for training.
-      autoMoveInfo?: AutoMoveInfo;
       // How much "thinking time" should be pretend this move took.
       // After having calculated our move, we'll wait the difference before actually
       // executing the move so that it takes that much time.
@@ -364,15 +327,11 @@ export abstract class Agent<GS extends GameStateBase, G extends Game<GS>> {
     playerboard,
     random,
     userId,
-    withInfo,
-    verbose,
   }: {
     board: GS["B"];
     playerboard: GS["PB"];
     random: Random;
     userId: UserId;
-    withInfo: boolean;
-    verbose?: boolean;
   }): Promise<BotMove<G>>;
 }
 
@@ -426,12 +385,6 @@ export type Game<
 
   // Game-level bot move duration.
   botMoveDuration?: number;
-
-  // Log the board to the console. This is mostly used for debugging.
-  logBoard?: (options: {
-    board: GS["B"];
-    playerboards: Record<UserId, GS["PB"]>;
-  }) => string;
 
   // Min/max number of players for the game.
   // Note that a bot counts as a player!
@@ -585,12 +538,10 @@ export function parseBotMove<G extends Game<any, any>>(
 ): {
   name: string;
   payload?: unknown;
-  autoMoveInfo?: AutoMoveInfo;
   duration?: number;
 } {
   let name: string;
   let payload: unknown = undefined;
-  let autoMoveInfo: AutoMoveInfo | undefined = undefined;
   let duration: number | undefined = undefined;
 
   if (typeof botMove === "string") {
@@ -598,7 +549,7 @@ export function parseBotMove<G extends Game<any, any>>(
   } else if (Array.isArray(botMove)) {
     [name, payload] = botMove;
   } else {
-    ({ autoMoveInfo, duration } = botMove);
+    ({ duration } = botMove);
 
     const { move } = botMove;
     if (typeof move === "string") {
@@ -608,5 +559,5 @@ export function parseBotMove<G extends Game<any, any>>(
     }
   }
 
-  return { name, payload, autoMoveInfo, duration };
+  return { name, payload, duration };
 }

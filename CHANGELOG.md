@@ -79,3 +79,17 @@ to change anything.
 `useSelector` makes a new array or object every time, for instance
 `Object.keys(state.board.players)`. This also crashes in the dev server. Use
 `useSelectorShallow` instead.
+
+### Nothing about training bots anymore
+
+`@lefun/game` only defines what's needed to run bots. These are gone:
+
+- `training`, `logBoardToTrainingLog` and `botTrainingLog` in `MatchTester`, and the
+  `BotTrainingLogItem` type
+- `withInfo` and `verbose` in what bots receive, `autoMoveInfo` in what they return, and
+  the `AutoMoveInfo` type
+- `logBoard` in the game definition
+
+If you train bots, define these in your own code. Your bots can still take more options
+and return more than `move` and `duration`: wrap them in the `getAgent` that you pass to
+`MatchTester` to log what you need.
