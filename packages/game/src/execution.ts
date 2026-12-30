@@ -52,11 +52,9 @@ function tryProduceWithPatches<T>(
 ): {
   output: T;
   patches: Patch[];
-  retValue: boolean;
   // We'll put the try/catch error in here.
   error: unknown;
 } {
-  let retValue: any = undefined;
   let error: unknown = undefined;
 
   const [output, patches] = produceWithPatches<T>(
@@ -66,7 +64,7 @@ function tryProduceWithPatches<T>(
     (draft) => {
       try {
         // Why do I need `as T ` here?
-        retValue = func(draft as T);
+        func(draft as T);
       } catch (e) {
         error = e;
       }
@@ -76,7 +74,6 @@ function tryProduceWithPatches<T>(
   return {
     output,
     patches,
-    retValue,
     error,
   };
 }
@@ -194,14 +191,8 @@ export function executePlayerMove<GS extends GameStateBase>(
 
   const allPatches: Patch[] = [];
 
-  let retValue = true;
   if (executeNow) {
-    const {
-      output,
-      patches,
-      error,
-      retValue: retValue_,
-    } = tryProduceWithPatches(
+    const { output, patches, error } = tryProduceWithPatches(
       { board, playerboards },
       ({ board, playerboards }) => {
         executeNow({
@@ -222,10 +213,9 @@ export function executePlayerMove<GS extends GameStateBase>(
 
     ({ board, playerboards } = output);
     allPatches.push(...patches);
-    retValue = retValue_;
   }
 
-  if (execute && retValue !== false && !onlyExecuteNow) {
+  if (execute && !onlyExecuteNow) {
     if (random === undefined) {
       throw new Error('"random" is required to run "execute"');
     }
