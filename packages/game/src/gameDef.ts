@@ -171,10 +171,7 @@ export type ExecuteNow<
   BMT extends MoveTypesBase = MoveTypesBase,
   PS extends GameStats = GameStats,
   MS extends GameStats = GameStats,
-> = (
-  options: ExecuteNowOptions<GS, P, PMT, BMT, PS, MS>,
-  // TODO: We should support returning anything and it would be passed to `execute`.
-) => void | false;
+> = (options: ExecuteNowOptions<GS, P, PMT, BMT, PS, MS>) => void;
 
 export type ExecuteOptions<
   GS extends GameStateBase,
