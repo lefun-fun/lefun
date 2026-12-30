@@ -50,3 +50,10 @@ type-checks. Use `RandomMock`, or extend `Random`.
 
 In game UIs, `makeMove("pick", 0)` used to send `null` instead of `0`, and the same for
 `""` and `false`. If one of your moves worked around that, it can stop.
+
+### `meta.settings` is gone
+
+It only held `botMoveDuration`, to override the bots' speed for a single match. Use the
+`botMoveDuration` of the game, or the `duration` returned with a bot's move.
+
+Not to be confused with `meta.matchSettings`, which doesn't change.

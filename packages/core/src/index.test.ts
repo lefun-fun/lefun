@@ -19,7 +19,6 @@ test("meta initialize add remove", () => {
     },
     matchSettings: { patate: "1" },
     matchPlayersSettings: {},
-    settings: {},
     locale,
   };
 
