@@ -8,7 +8,6 @@ import { GameStateBase, MatchTester } from "@lefun/game";
 import {
   setMakeMove,
   setUseSelector,
-  setUseSelectorShallow,
   setUseStore,
   UIState,
   Users,
@@ -53,9 +52,6 @@ export function render(
   // Simply create a store that always use our `state.
   setMakeMove(() => {});
   setUseSelector(() => (selector) => {
-    return selector(uiState);
-  });
-  setUseSelectorShallow(() => (selector) => {
     return selector(uiState);
   });
 

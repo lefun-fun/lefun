@@ -66,3 +66,9 @@ match is over.
 
 The type of the `REWARDS` items in `MatchTester`'s `botTrainingLog` is gone too: they
 stopped being logged in the same version.
+
+### `setUseSelectorShallow` is gone
+
+This only concerns hosts: `@lefun/ui` now builds `useSelectorShallow` on top of the
+`useSelector` that you provide with `setUseSelector`. Remove the call. Games don't need
+to change anything.
