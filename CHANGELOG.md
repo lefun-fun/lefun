@@ -72,3 +72,10 @@ stopped being logged in the same version.
 This only concerns hosts: `@lefun/ui` now builds `useSelectorShallow` on top of the
 `useSelector` that you provide with `setUseSelector`. Remove the call. Games don't need
 to change anything.
+
+### `@lefun/ui-testing` catches unstable selectors
+
+`render` now throws "Maximum update depth exceeded" if a selector passed to
+`useSelector` makes a new array or object every time, for instance
+`Object.keys(state.board.players)`. This also crashes in the dev server. Use
+`useSelectorShallow` instead.

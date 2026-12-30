@@ -2,6 +2,7 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { render as rtlRender, RenderResult } from "@testing-library/react";
 import { ElementType, ReactNode } from "react";
+import { createStore, useStore } from "zustand";
 
 import { UserId } from "@lefun/core";
 import { GameStateBase, MatchTester } from "@lefun/game";
@@ -49,10 +50,12 @@ export function render(
     throw new Error("userId should not be null");
   }
 
-  // Simply create a store that always use our `state.
+  // A real store, even though the state never changes: it makes unstable selectors
+  // fail like they would in a match.
+  const store = createStore(() => uiState);
   setMakeMove(() => {});
   setUseSelector(() => (selector) => {
-    return selector(uiState);
+    return useStore(store, selector);
   });
 
   setUseStore(() => uiState);
