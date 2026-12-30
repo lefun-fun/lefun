@@ -12,11 +12,8 @@
     "fix": "pnpm fix-eslint && pnpm fix-prettier",
     "check-prettier": "pnpm prettier --check .",
     "check-eslint": "pnpm eslint packages games --quiet",
-    "check-types": "lerna exec --stream --parallel --no-bail -- tsc --skipLibCheck --pretty --noEmit",
+    "check-types": "pnpm -r --parallel --no-bail exec tsc --skipLibCheck --pretty --noEmit",
     "check": "pnpm check-eslint && pnpm check-prettier && pnpm check-types"
-  },
-  "dependencies": {
-    "lerna": "^9.0.7"
   },
   "private": true,
   "devDependencies": {
