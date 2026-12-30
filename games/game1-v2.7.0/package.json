@@ -30,7 +30,6 @@
     "test": "pnpm vitest run"
   },
   "devDependencies": {
-    "@babel/preset-react": "^7.28.5",
     "@lefun/core": "workspace:*",
     "@lefun/dev-server": "workspace:*",
     "@lefun/game": "workspace:*",
