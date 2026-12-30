@@ -45,3 +45,8 @@ Check the calls where the bounds are computed. For instance,
 
 This only concerns tests that pass their own fake object as `random`: it no longer
 type-checks. Use `RandomMock`, or extend `Random`.
+
+### `makeMove` sends `0`, `""` and `false` as they are
+
+In game UIs, `makeMove("pick", 0)` used to send `null` instead of `0`, and the same for
+`""` and `false`. If one of your moves worked around that, it can stop.
