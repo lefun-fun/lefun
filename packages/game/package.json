@@ -26,7 +26,7 @@
     "@lefun/core": "workspace:*",
     "esbuild": "^0.28.0",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.6"
+    "vitest": "^4.1.11"
   },
   "peerDependencies": {
     "@lefun/core": "workspace:*"
