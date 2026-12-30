@@ -19,7 +19,8 @@
     "build": "pnpm run clean && pnpm run compile",
     "clean": "rm -rf ./dist",
     "compile": "esbuild src/index.tsx --bundle --format=esm --outdir=dist/esm --sourcemap --packages=external && tsc --emitDeclarationOnly",
-    "watch": "esbuild src/index.tsx --bundle --format=esm --outdir=dist/esm --sourcemap --packages=external --watch"
+    "watch": "esbuild src/index.tsx --bundle --format=esm --outdir=dist/esm --sourcemap --packages=external --watch",
+    "test": "vitest run src"
   },
   "dependencies": {
     "@testing-library/react": "^16.3.2",
@@ -33,9 +34,11 @@
     "@lingui/react": "^6.0.1",
     "@types/react": "^19.2.14",
     "esbuild": "^0.28.0",
+    "jsdom": "^31.3.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.6"
   },
   "peerDependencies": {
     "@lefun/core": "workspace:*",
