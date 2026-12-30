@@ -57,3 +57,12 @@ It only held `botMoveDuration`, to override the bots' speed for a single match. 
 `botMoveDuration` of the game, or the `duration` returned with a bot's move.
 
 Not to be confused with `meta.matchSettings`, which doesn't change.
+
+### `reward` is gone
+
+Moves could call `reward` to help train bots, but it has done nothing since v2.5.3.
+Remove it from your moves. To train bots, compute the rewards from the board once the
+match is over.
+
+The type of the `REWARDS` items in `MatchTester`'s `botTrainingLog` is gone too: they
+stopped being logged in the same version.
