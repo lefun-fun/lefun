@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 
 import type { IfAnyNull, Meta, UserId } from "@lefun/core";
 import type {
@@ -41,18 +42,17 @@ export type UseSelector<GS extends GameStateBase> = <T>(
 ) => T;
 
 let _useSelector: UseSelector<GameStateBase> | null = null;
-let _useSelectorShallow: UseSelector<GameStateBase> | null = null;
 
 export function setUseSelector(arg0: () => UseSelector<GameStateBase>) {
   _useSelector = arg0();
 }
 
-export function setUseSelectorShallow(arg0: () => UseSelector<GameStateBase>) {
-  _useSelectorShallow = arg0();
-}
-
 /*
  * Main way to get data from the match state.
+ *
+ * The selector must return the same value when called twice on the same state,
+ * otherwise React throws "Maximum update depth exceeded". If it makes a new array or
+ * object, use `useSelectorShallow`.
  */
 export function useSelector<GS extends GameStateBase, T>(
   selector: Selector<GS, T>,
@@ -65,15 +65,14 @@ export function useSelector<GS extends GameStateBase, T>(
   return _useSelector(selector as Selector<GameStateBase, T>);
 }
 
+/*
+ * Like `useSelector`, for selectors that make a new array or object: only re-render when
+ * one of its items changes.
+ */
 export function useSelectorShallow<GS extends GameStateBase, T>(
   selector: Selector<GS, T>,
 ): T {
-  if (_useSelectorShallow === null) {
-    throw new Error(
-      `"useShallowSelector" not defined by the host. Did you forget to call \`setUseShallowSelector\`?`,
-    );
-  }
-  return _useSelectorShallow(selector as Selector<GameStateBase, T>);
+  return useSelector(useShallow(selector));
 }
 
 /* Util to "curry" the types of useSelector<...> */

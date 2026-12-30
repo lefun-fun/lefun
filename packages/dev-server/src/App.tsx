@@ -8,8 +8,6 @@ import { enablePatches, Patch } from "immer";
 import { JsonEditor } from "json-edit-react";
 import { ReactNode, RefObject, useEffect, useRef, useState } from "react";
 import { useStore as useStoreZustand } from "zustand";
-import { shallow } from "zustand/shallow";
-import { useStoreWithEqualityFn } from "zustand/traditional";
 
 import {
   GameId,
@@ -28,7 +26,6 @@ import {
   Selector,
   setMakeMove,
   setUseSelector,
-  setUseSelectorShallow,
   setUseStore,
   UseSelector,
 } from "@lefun/ui";
@@ -199,22 +196,6 @@ const BoardForPlayer = ({
       setUseStore(() => {
         return optimisticBoards.current.store.getState();
       });
-
-      const _useSelectorShallow = (): UseSelector<GameStateBase> => {
-        // We wrap it to respect the rules of hooks.
-        const useSelector = <GS extends GameStateBase, T>(
-          selector: Selector<GS, T>,
-        ): T => {
-          return useStoreWithEqualityFn(
-            optimisticBoards.current.store,
-            selector,
-            shallow,
-          );
-        };
-        return useSelector;
-      };
-
-      setUseSelectorShallow(_useSelectorShallow);
 
       setLoading(false);
     };
