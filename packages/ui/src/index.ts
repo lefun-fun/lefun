@@ -110,7 +110,7 @@ export function useMakeMove<G extends Game<GameStateAny>>(): MakeMove<G> {
           '"makeMove" not defined by the host. Did you forget to call `setMakeMove`?',
         );
       }
-      return _makeMove(moveName, payload[0] || null);
+      return _makeMove(moveName, payload[0] ?? null);
     }
 
     return newMakeMove;

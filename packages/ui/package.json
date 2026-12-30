@@ -31,7 +31,8 @@
     "build": "pnpm run clean && pnpm run compile",
     "clean": "rm -rf ./dist",
     "compile": "esbuild src/index.ts src/lefunExtractor.ts --bundle --format=esm --outdir=dist/esm --sourcemap --packages=external && tsc --emitDeclarationOnly",
-    "watch": "esbuild src/index.ts src/lefunExtractor.ts --bundle --format=esm --outdir=dist/esm --sourcemap --packages=external --watch"
+    "watch": "esbuild src/index.ts src/lefunExtractor.ts --bundle --format=esm --outdir=dist/esm --sourcemap --packages=external --watch",
+    "test": "vitest run src"
   },
   "dependencies": {
     "zustand": "^5.0.13"
