@@ -25,7 +25,6 @@ import {
   ADD_PLAYER,
   Agent,
   AutoMove,
-  AutoMoveInfo,
   BotMove,
   Game,
   Game_,
@@ -53,15 +52,9 @@ export type MatchTesterOptions<GS extends GameStateBase, G extends Game<GS>> = {
   matchSettings?: MatchSettings;
   matchPlayersSettingsArr?: MatchPlayerSettings[];
   random?: Random;
-  training?: boolean;
-  logBoardToTrainingLog?: boolean;
   locale?: Locale;
   logger?: Logger;
 };
-
-export type BotTrainingLogItem =
-  | ({ type: "MOVE_INFO" } & AutoMoveInfo)
-  | { type: "BOARD"; value: string };
 
 type EmptyObject = Record<string, never>;
 
@@ -120,11 +113,6 @@ export class MatchTester<GS extends GameStateBase, G extends Game<GS>> {
   // Variables to check for infinite loops.
   _sameBotCount: number;
   _lastBotUserId?: UserId;
-  _botTrainingLog: BotTrainingLogItem[];
-  _logBoardToTrainingLog: boolean;
-  // Are we using the MatchTester for training.
-  // TODO We should probably use different classes for training and for testing.
-  _training: boolean;
   _agents: Record<UserId, Agent<GS, G>>;
   _isPlaying: boolean;
 
@@ -144,8 +132,6 @@ export class MatchTester<GS extends GameStateBase, G extends Game<GS>> {
     matchSettings = {},
     matchPlayersSettingsArr,
     random,
-    training = false,
-    logBoardToTrainingLog = false,
     locale = "en",
     logger = undefined,
   }: MatchTesterOptions<GS, G>) {
@@ -276,9 +262,6 @@ export class MatchTester<GS extends GameStateBase, G extends Game<GS>> {
     this.matchPlayersSettings = matchPlayersSettings;
     this._sameBotCount = 0;
 
-    this._botTrainingLog = [];
-    this._training = training;
-    this._logBoardToTrainingLog = logBoardToTrainingLog;
     this._agents = {};
 
     this._isPlaying = false;
@@ -612,8 +595,7 @@ export class MatchTester<GS extends GameStateBase, G extends Game<GS>> {
       return;
     }
 
-    const { meta, game, autoMove, board, playerboards, secretboard, random } =
-      this;
+    const { meta, autoMove, board, playerboards, secretboard, random } = this;
     // Check if we should do a bot move.
     for (
       let userIndex = 0;
@@ -624,12 +606,6 @@ export class MatchTester<GS extends GameStateBase, G extends Game<GS>> {
       const { isBot, turnBeganAt } = meta.players.byId[userId]!;
 
       if (isBot && turnBeganAt !== undefined) {
-        let boardRepr: string | undefined = undefined;
-        if (this._logBoardToTrainingLog && game.logBoard) {
-          boardRepr = game.logBoard({ board, playerboards });
-        }
-
-        const t0 = new Date().getTime();
         const agent = this._agents[userId];
 
         let botMove: BotMove<G> | undefined;
@@ -640,7 +616,6 @@ export class MatchTester<GS extends GameStateBase, G extends Game<GS>> {
           secretboard,
           userId,
           random,
-          withInfo: this._training,
         };
 
         if (autoMove) {
@@ -652,23 +627,7 @@ export class MatchTester<GS extends GameStateBase, G extends Game<GS>> {
           throw new Error("no autoMove or agent defined");
         }
 
-        const { name, payload, autoMoveInfo } = parseBotMove(botMove);
-
-        const t1 = new Date().getTime();
-
-        const thinkingTime = t1 - t0;
-
-        if (autoMoveInfo) {
-          autoMoveInfo.time = thinkingTime;
-          this._botTrainingLog.push({ type: "MOVE_INFO", ...autoMoveInfo });
-        }
-
-        if (this._logBoardToTrainingLog) {
-          this._botTrainingLog.push({
-            type: "BOARD",
-            value: (autoMoveInfo?.stringRepr || "") + "\n\n" + boardRepr || "",
-          });
-        }
+        const { name, payload } = parseBotMove(botMove);
 
         if (userId === this._lastBotUserId) {
           this._sameBotCount++;
@@ -754,10 +713,6 @@ export class MatchTester<GS extends GameStateBase, G extends Game<GS>> {
     } else {
       this.time += delta;
     }
-  }
-
-  get botTrainingLog() {
-    return this._botTrainingLog;
   }
 
   /* Get the list of players in the match. */
