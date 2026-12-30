@@ -60,11 +60,6 @@ export type MatchTesterOptions<GS extends GameStateBase, G extends Game<GS>> = {
 };
 
 export type BotTrainingLogItem =
-  | {
-      type: "REWARDS";
-      rewards: Record<UserId, number>;
-      stats?: Record<UserId, Record<string, number>>;
-    }
   | ({ type: "MOVE_INFO" } & AutoMoveInfo)
   | { type: "BOARD"; value: string };
 

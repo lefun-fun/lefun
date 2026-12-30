@@ -56,12 +56,6 @@ export type KickPlayerPayload = {
 
 export const MATCH_WAS_ABORTED = "lefun/matchWasAborted";
 
-export type RewardPayload = {
-  rewards: Record<UserId, number>;
-  // TODO Now that we have proper stats, we should use those instead.
-  stats?: Record<UserId, Record<string, number>>;
-};
-
 export type DelayMove<BMT extends MoveTypesBase = MoveTypesBase> = <
   K extends keyof BMT & string,
 >(
@@ -131,8 +125,6 @@ export type LogMatchStat<MS extends GameStats = GameStats> = (
   value: number,
 ) => void;
 
-export type Reward = (options: RewardPayload) => void;
-
 export type MoveSideEffects<
   PMT extends MoveTypesBase = MoveTypesBase,
   BMT extends MoveTypesBase = MoveTypesBase,
@@ -142,7 +134,6 @@ export type MoveSideEffects<
   delayMove: DelayMove<BMT>;
   turns: Turns<PMT, BMT>;
   endMatch: EndMatch;
-  reward?: Reward;
   logPlayerStat: LogPlayerStat<PS>;
   logMatchStat: LogMatchStat<MS>;
 };
