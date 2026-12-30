@@ -155,11 +155,11 @@ export function executePlayerMove<GS extends GameStateBase>(
   let { board, playerboards, secretboard, meta } = options;
 
   // This is a "normal" player move.
-  const moveDef = game.playerMoves[name];
-
-  if (!moveDef) {
+  // Not `!game.playerMoves[name]`: players could send "constructor".
+  if (!Object.hasOwn(game.playerMoves, name)) {
     throw new Error(`unknown player move: ${name}`);
   }
+  const moveDef = game.playerMoves[name]!;
 
   if (meta.players.byId[userId] === undefined) {
     throw new Error(`user "${userId}" is not a player`);
