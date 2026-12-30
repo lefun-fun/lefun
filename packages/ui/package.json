@@ -42,7 +42,6 @@
     "@lefun/game": "workspace:*",
     "@lingui/cli": "^6.0.1",
     "@lingui/conf": "^6.0.1",
-    "@types/node": "^25.8.0",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "esbuild": "^0.28.0",
@@ -56,7 +55,6 @@
     "@lefun/game": "workspace:*",
     "@lingui/cli": ">=6.0.0",
     "@lingui/conf": ">=6.0.0",
-    "react": ">=19.0.0",
-    "react-dom": ">=19.0.0"
+    "react": ">=19.0.0"
   }
 }
