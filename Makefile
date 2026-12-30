@@ -7,15 +7,15 @@ install:
 
 .PHONY: build
 build:
-	pnpm lerna run build
+	pnpm -r run build
 
 .PHONY: test
 test:
-	pnpm lerna run test
+	pnpm -r --parallel run test
 
 .PHONY: watch
 watch:
-	pnpm lerna run watch --stream --parallel
+	pnpm -r --parallel --stream run watch
 
 .PHONY: check
 check:
@@ -31,8 +31,7 @@ clean:
 
 .PHONY: bump-version
 bump-version:
-	pnpm lerna version --force-publish --no-private --no-git-tag-version
-	$(MAKE) fix
+	pnpm -r --filter='@lefun/*' version $(VERSION) --no-git-tag-version
 
 .PHONY: publish
 publish: clean install build check test
