@@ -2,7 +2,14 @@ import { expect, test } from "vitest";
 
 import { metaAddUserToMatch, metaInitialState } from "@lefun/core";
 
-import { executeBoardMove, Game, GameState, parseGame, Random } from ".";
+import {
+  executeBoardMove,
+  executePlayerMove,
+  Game,
+  GameState,
+  parseGame,
+  Random,
+} from ".";
 
 test("turns are in the order they were begun and ended", () => {
   type GS = GameState<object>;
@@ -47,4 +54,28 @@ test("turns are in the order they were begun and ended", () => {
 
   expect([...beginTurn.keys()]).toEqual(["10", "2"]);
   expect([...endTurn]).toEqual(["11", "3"]);
+});
+
+test("a move named after an inherited property is unknown", () => {
+  const meta = metaInitialState({ matchSettings: {}, locale: "en" });
+  metaAddUserToMatch({ meta, userId: "1", ts: new Date(), isBot: false });
+
+  expect(() =>
+    executePlayerMove({
+      name: "constructor",
+      payload: undefined,
+      game: parseGame({
+        initialBoards: () => ({ board: {} }),
+        playerMoves: {},
+      }),
+      board: {},
+      playerboards: {},
+      secretboard: null,
+      now: 0,
+      meta,
+      isExpiration: false,
+      userId: "1",
+      onlyExecuteNow: true,
+    }),
+  ).toThrow("unknown player move: constructor");
 });
