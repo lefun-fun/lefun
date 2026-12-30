@@ -1,6 +1,6 @@
 {
   "name": "@lefun/ui-testing",
-  "version": "3.0.0-alpha.4",
+  "version": "3.0.0-alpha.5",
   "description": "Utils for testing the UI of games at https://lefun.fun.",
   "author": "Simon Lemieux",
   "repository": {
