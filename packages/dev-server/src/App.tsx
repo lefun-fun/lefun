@@ -287,11 +287,11 @@ function useSetDimensionCssVariablesOnResize(
 }
 
 function MatchStateView() {
+  const match = useStore((state) => state.match);
+
   // This is a hack to refresh on every move.
   {
     const [, setRefreshCounter] = useState(0);
-
-    const match = useStore((state) => state.match);
 
     useEffect(() => {
       if (!match) {
@@ -352,14 +352,18 @@ function MatchStateView() {
           <div className="italic">No delayed moves</div>
         )}
         {Object.entries(store.delayedMoves).map(([id, delayedMove]) => (
-          <JsonEditor
-            key={id}
-            data={delayedMove as any}
-            rootName={""}
-            restrictEdit={true}
-            restrictDelete={true}
-            restrictAdd={true}
-          />
+          <div key={id}>
+            <JsonEditor
+              data={delayedMove as any}
+              rootName={""}
+              restrictEdit={true}
+              restrictDelete={true}
+              restrictAdd={true}
+            />
+            <Button onClick={() => match?.executeDelayedMove(id)}>
+              Run now
+            </Button>
+          </div>
         ))}
       </div>
     </div>
